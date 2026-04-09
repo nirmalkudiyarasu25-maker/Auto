@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoLab AI | Automated Experimentation Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <meta name="description" content="AutoLab AI - Design, Test, and Optimize experiments automatically in a simulated environment.">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation / Header -->
+        <header class="glass-header">
+            <div class="logo">AutoLab AI</div>
+            <nav>
+                <button id="nav-new-exp" class="btn-text">New Experiment</button>
+                <button id="nav-past-exp" class="btn-text">Past Runs</button>
+            </nav>
+        </header>
+
+        <!-- Landing Section -->
+        <section id="landing" class="view active">
+            <div class="hero-content">
+                <h1 class="gradient-text">AutoLab AI</h1>
+                <p class="subtitle">Design. Test. Optimize — Automatically.</p>
+                <p class="description">Simulate thousands of variable combinations to find the perfect configuration for your goals, powered by responsive automation.</p>
+                <button id="btn-start-landing" class="btn-primary animate-pulse">Start Experiment</button>
+            </div>
+            <div class="hero-graphics">
+                <!-- Abstract geometry / illustration -->
+                <div class="blob blob-1"></div>
+                <div class="blob blob-2"></div>
+                <div class="glass-card mockup-card">
+                    <div class="mockup-line w-70"></div>
+                    <div class="mockup-line w-100"></div>
+                    <div class="mockup-line w-40"></div>
+                    <div class="mockup-bars">
+                        <div class="bar h-60"></div>
+                        <div class="bar h-80"></div>
+                        <div class="bar h-100"></div>
+                        <div class="bar h-40"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experiment Creation Section -->
+        <section id="experiment-creation" class="view hidden">
+            <div class="glass-container slide-up">
+                <h2>Configure Experiment</h2>
+                <form id="experiment-form">
+                    <div class="form-group">
+                        <label for="exp-name">Experiment Name</label>
+                        <input type="text" id="exp-name" placeholder="e.g., Model Hyperparameter Tuning" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="exp-goal">Optimization Goal</label>
+                        <select id="exp-goal" required>
+                            <option value="maximize">Maximize Performance</option>
+                            <option value="minimize">Minimize Cost / Error</option>
+                        </select>
+                    </div>
+
+                    <div class="variables-section">
+                        <div class="split-header">
+                            <h3>Variables</h3>
+                            <button type="button" id="btn-add-var" class="btn-secondary btn-sm">+ Add Variable</button>
+                        </div>
+                        <p class="help-text">Enter comma-separated values (e.g., 0.01, 0.1, 0.2)</p>
+                        
+                        <div id="variables-list">
+                            <!-- Dynamic Variable Inputs will be injected here -->
+                            <div class="variable-item glass-card-inner">
+                                <div class="var-inputs">
+                                    <input type="text" class="var-name" placeholder="Variable Name (e.g., Learning Rate)" value="Learning Rate" required>
+                                    <input type="text" class="var-values" placeholder="Values (e.g., 0.01, 0.1, 0.2)" value="0.01, 0.1, 0.2" required>
+                                </div>
+                            </div>
+                            <div class="variable-item glass-card-inner">
+                                <div class="var-inputs">
+                                    <input type="text" class="var-name" placeholder="Variable Name (e.g., Batch Size)" value="Batch Size" required>
+                                    <input type="text" class="var-values" placeholder="Values (e.g., 16, 32, 64)" value="16, 32, 64" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary w-full">Run Experiment Simulation</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Simulation Section -->
+        <section id="simulation-view" class="view hidden">
+            <div class="simulation-container">
+                <div class="loader-container">
+                    <div class="spinner"></div>
+                </div>
+                <h2 class="animate-pulse">Simulating Experiment...</h2>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="sim-progress"></div>
+                </div>
+                <p id="sim-statusText" class="status-text">Generating combinations...</p>
+                <div class="simulation-logs" id="sim-logs">
+                    <!-- Logs injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-view" class="view hidden">
+            <div class="results-header slide-up">
+                <div>
+                    <h2 class="gradient-text">Experiment Complete</h2>
+                    <p class="subtitle" id="res-exp-name">Model Hyperparameter Tuning</p>
+                </div>
+                <div class="results-actions">
+                    <button id="btn-rerun" class="btn-secondary">Re-run Simulation</button>
+                    <button id="btn-new" class="btn-primary">New Experiment</button>
+                </div>
+            </div>
+
+            <div class="results-grid">
+                <!-- Highlight Card -->
+                <div class="glass-container winner-card col-span-2 slide-up-delay-1">
+                    <h3>Optimal Configuration</h3>
+                    <div class="winner-metrics">
+                        <div class="metric-box">
+                            <span class="metric-label">Best Score</span>
+                            <span class="metric-value highlight" id="best-score">94.2</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-label">Est. Cost / Runtime</span>
+                            <span class="metric-value" id="best-cost">$2.40 / 45s</span>
+                        </div>
+                    </div>
+                    <div class="best-vars-grid" id="best-vars-container">
+                        <!-- Best vars injected here -->
+                    </div>
+                </div>
+
+                <!-- Insights & Explanations -->
+                <div class="glass-container insights-card col-span-1 slide-up-delay-2">
+                    <h3>Optimization Insights</h3>
+                    <ul class="insights-list" id="insights-list">
+                        <!-- Insights injected here -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid slide-up-delay-2">
+                <div class="glass-container chart-card">
+                    <h3>Performance Distribution</h3>
+                    <canvas id="scoreChart"></canvas>
+                </div>
+                <div class="glass-container chart-card">
+                    <h3>Score Trend across Iterations</h3>
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- What-if Simulator -->
+            <div class="glass-container whatif-container slide-up-delay-3">
+                <h3>What-If Simulator</h3>
+                <p class="help-text">Tweak the best configuration to see predicted outcomes.</p>
+                <div class="whatif-grid" id="whatif-controls">
+                    <!-- Controls injected here -->
+                </div>
+                <div class="whatif-result">
+                    <span>Predicted Score: </span>
+                    <span id="whatif-prediction" class="gradient-text f-bold">--</span>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="glass-container table-container slide-up-delay-3">
+                <h3>All Simulations</h3>
+                <div class="table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr id="table-head-row">
+                                <!-- Headers injected here -->
+                            </tr>
+                        </thead>
+                        <tbody id="table-body">
+                            <!-- Rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Past Experiments Section -->
+        <section id="past-experiments" class="view hidden">
+            <div class="glass-container slide-up">
+                <h2>Experiment History</h2>
+                <div id="history-list" class="history-grid">
+                    <!-- History cards injected here -->
+                </div>
+                <div id="no-history-msg" class="hidden">
+                    <p class="text-center">No experiments found. Run an experiment to see it here.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
